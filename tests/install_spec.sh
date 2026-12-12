@@ -1,5 +1,8 @@
 #!/bin/bash
 # shellcheck shell=bash
+# tests/fixtures/env.sh.expected is the env.sh text from the rn-forge home contract
+# (https://github.com/rn-forge/pykit/blob/main/packages/rn-forge-tooling/docs/guides/home.md),
+# rendered for the home /tmp/rnf-home.
 
 Describe 'install.sh'
 # Stage a dist tree (install.sh sources its sibling bundle for log_* helpers).
@@ -9,7 +12,8 @@ make_dist() {
 _RNF_VERSION="${2} (test)"
 log_verbose() { :; }
 log_info() { :; }
-log_warning() { :; }
+log_warning() { printf 'WARNING: %s\n' "\$*" >&2; }
+log_notice() { printf '%s\n' "\$*" >&2; }
 log_success() { printf 'SUCCESS: %s\n' "\$*" >&2; }
 EOF
   printf '%s\n' "$2" >"${1}/VERSION"
@@ -56,6 +60,23 @@ cleanup() { rm -rf "$tmpdir"; }
 Before setup
 After cleanup
 
+env_matches_fixture() {
+  local home
+  home="$(cd "${RNF_HOME}" && pwd)"
+  [ "$(cat "${RNF_HOME}/env.sh")" = "$(sed "s|/tmp/rnf-home|${home}|g" tests/fixtures/env.sh.expected)" ]
+}
+env_unchanged() { [ "$(cat "${RNF_HOME}/env.sh")" = "$1" ]; }
+no_scratch_left() {
+  [ -z "$(find "${RNF_HOME}/shkit" -mindepth 1 -maxdepth 1 \( -name '.work' -o -name '.tmp-*' \))" ]
+}
+top_level_is_clean() {
+  [ "$(find "${RNF_HOME}" -mindepth 1 -maxdepth 1 | sed 's|.*/||' | sort | tr '\n' ' ')" = "bin env.sh shkit " ]
+}
+env_sourced_twice_has_bin_once() {
+  local shell_bin="$1" count
+  count="$("$shell_bin" -c ". '${RNF_HOME}/env.sh'; . '${RNF_HOME}/env.sh'; printf '%s\n' \"\$PATH\"" | tr ':' '\n' | grep -cx "$(cd "${RNF_HOME}" && pwd)/bin")"
+  [ "$count" = "1" ]
+}
 current_points_to() { [ "$(readlink "${RNF_HOME}/shkit/current")" = "$1" ]; }
 rnfshk_link_resolves_to() {
   [ "$(rnf_realpath "${RNF_HOME}/bin/rnfshk")" = "$(rnf_realpath "${RNF_HOME}/shkit/${1}/rnfshk.sh")" ]
@@ -109,19 +130,97 @@ concurrent_install() {
 }
 When call concurrent_install
 The status should equal 0
-The directory "${RNF_HOME}/shkit/.install.lock" should not be exist
+The directory "${RNF_HOME}/shkit/.lock" should not be exist
 Assert current_points_to v1.0.0
 The file "${RNF_HOME}/shkit/v1.0.0/shkit.sh" should be exist
 End
 
 It 'fails instead of breaking an install lock it cannot acquire'
-mkdir -p "${RNF_HOME}/shkit/.install.lock"
+mkdir -p "${RNF_HOME}/shkit/.lock"
 RNF_INSTALL_LOCK_TIMEOUT=0
 export RNF_INSTALL_LOCK_TIMEOUT
 When run script "${tmpdir}/dist/install.sh"
 The status should equal 1
 The error should include 'could not acquire install lock'
-The directory "${RNF_HOME}/shkit/.install.lock" should be exist
+The directory "${RNF_HOME}/shkit/.lock" should be exist
+End
+
+It 'writes env.sh matching the contract fixture'
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should include 'installed'
+Assert env_matches_fixture
+End
+
+It 'rewrites a schema-0 env.sh'
+mkdir -p "${RNF_HOME}"
+printf '# rn-forge home environment, schema 0. old\n' >"${RNF_HOME}/env.sh"
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should include 'installed'
+Assert env_matches_fixture
+End
+
+It 'leaves a schema-1 env.sh alone'
+mkdir -p "${RNF_HOME}"
+printf '# rn-forge home environment, schema 1. mine\n' >"${RNF_HOME}/env.sh"
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should not include 'WARNING'
+Assert env_unchanged '# rn-forge home environment, schema 1. mine'
+End
+
+It 'leaves a schema-2 env.sh alone'
+mkdir -p "${RNF_HOME}"
+printf '# rn-forge home environment, schema 2. newer\n' >"${RNF_HOME}/env.sh"
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should not include 'WARNING'
+Assert env_unchanged '# rn-forge home environment, schema 2. newer'
+End
+
+It 'leaves an env.sh without a schema line alone and warns'
+mkdir -p "${RNF_HOME}"
+printf 'export FOO=1\n' >"${RNF_HOME}/env.sh"
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should include 'has no rn-forge schema line; left it alone'
+Assert env_unchanged 'export FOO=1'
+End
+
+It 'does not print the hint when the home bin is on PATH'
+install_with_bin_on_path() { PATH="${RNF_HOME}/bin:${PATH}" bash "${tmpdir}/dist/install.sh"; }
+When call install_with_bin_on_path
+The status should equal 0
+The error should not include 'is not on PATH'
+End
+
+It 'ends with the hint when the home bin is not on PATH'
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should end with "and add that line to your shell's rc file, before compinit."
+The error should include "/bin is not on PATH. To use it in this shell, run:"
+The error should include '  source "'
+End
+
+It 'leaves no scratch entries in shkit/ and a clean top level'
+bash "${tmpdir}/dist/install.sh" 2>/dev/null
+When run script "${tmpdir}/dist/install.sh"
+The status should equal 0
+The error should include 'installed'
+Assert no_scratch_left
+Assert top_level_is_clean
+End
+
+It 'writes an env.sh that adds bin to PATH once under bash'
+bash "${tmpdir}/dist/install.sh" 2>/dev/null
+Assert env_sourced_twice_has_bin_once bash
+End
+
+It 'writes an env.sh that adds bin to PATH once under zsh'
+Skip if 'zsh is not installed' ! command -v zsh >/dev/null 2>&1
+bash "${tmpdir}/dist/install.sh" 2>/dev/null
+Assert env_sourced_twice_has_bin_once zsh
 End
 
 It 'rejects an invalid local VERSION before constructing install paths'
@@ -183,6 +282,16 @@ When run script "${standalone_dir}/install.sh"
 The status should equal 0
 The error should include 'already up to date: v1.0.0'
 Assert current_points_to v1.0.0
+End
+
+It 'writes env.sh on the already-up-to-date path'
+bash "${tmpdir}/dist/install.sh" 2>/dev/null
+rm -f "${RNF_HOME}/env.sh"
+make_tarball "1.0.0"
+When run script "${standalone_dir}/install.sh"
+The status should equal 0
+The error should include 'already up to date: v1.0.0'
+Assert env_matches_fixture
 End
 
 It 'fails when the download fails'

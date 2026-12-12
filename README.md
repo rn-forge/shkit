@@ -41,12 +41,14 @@ curl -fsSL https://github.com/rn-forge/shkit/releases/latest/download/install.sh
 
 Downloads the release tarball and installs it into the same versioned layout as `mise run install`. From then on, use `rnfshk update` to move to a newer release — there's no separate `rnfshk install`; `install.sh` is only for the first install on a machine (or vendored/curled by `source.sh` and `update` under the hood).
 
-Either way, add to your shell RC to activate:
+The installer writes `~/.rn-forge/env.sh`, which puts `~/.rn-forge/bin` on `PATH` (and `completions/` on zsh's `fpath`); it never edits your rc file. Either way, add to your shell RC to activate (before `compinit`):
 
 ```sh
-export PATH="$HOME/.rn-forge/bin:$PATH"
+source "$HOME/.rn-forge/env.sh"
 source "$HOME/.rn-forge/shkit/current/shkit.sh"
 ```
+
+`env.sh` is part of the [rn-forge home contract](https://github.com/rn-forge/pykit/blob/main/packages/rn-forge-tooling/docs/guides/home.md).
 
 ## Usage
 
