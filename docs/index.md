@@ -1,20 +1,12 @@
 # shkit
 
-Reference documentation for `shkit`, a bash/zsh shell library of reusable utilities.
+- [Architecture](architecture/index.md) — how the repo is put together.
+- [Guides](guides/index.md) — how to work in it.
+- [Runbooks](runbooks/index.md) — procedures that need judgement.
+- [Releases](releases/index.md) — what shipped when.
+- [Specs](specs/index.md) — work planned and done.
+- [Decisions](adr/index.md) — the ADR log.
 
-## Modules
-
-Sourced in dependency order:
-
-- [console.sh](console.md) — Terminal detection, ANSI color configuration, and text utilities.
-- [log.sh](log.md) — Leveled logging with pretty stderr output and logfmt file output.
-- [core.sh](core.md) — Core utility functions with no external dependencies.
-- [validate.sh](validate.md) — Input validation and guard functions.
-- [proc.sh](proc.md) — Process execution and result-handling utilities.
-- [script.sh](script.md) — Script context, diagnostics, and interactive input utilities.
-- [print.sh](print.md) — Styled stdout output for human-facing script UI.
-- [git.sh](git.md) — Git workflow helpers.
-
-## Source
-
-[github.com/rn-forge/shkit](https://github.com/rn-forge/shkit)
+The repository standard this tree obeys is rendered into
+`.rn-forge/kiln/standard.md` by kiln; the reasoning behind it lives in the kiln
+repo's own decision log.

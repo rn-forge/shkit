@@ -1,0 +1,130 @@
+# Seeded by kiln — this file is yours.
+version: "3"
+
+# shkit's own toolchain: the shell library's lint, format, tests, docs, build
+# and release. kiln's root verbs reach the internal tasks through
+# `[tasks.extra_refs]` in .rn-forge/kiln/config.toml; the public ones are run
+# directly (`task self:test:zsh`) or by .github/workflows/shell.yml.
+#
+# shellcheck, shfmt and shellspec are pinned in .mise.toml and installed by
+# `task setup`, and run through `mise exec` so the pins win over whatever
+# else is on PATH. gawk (shdoc) and kcov (coverage, Linux only) come from the
+# system.
+
+vars:
+  SH_FILES: find src scripts examples -name '*.sh' | sort
+  SHFMT_DIRS: src/ scripts/ tests/ examples/
+  MODULES: console core git log print proc script validate
+  ASSETS: dist/shkit.sh dist/shkit.sh.map dist/shkit.tar.gz dist/shkit.tar.gz.sha256 dist/source.sh dist/install.sh
+
+tasks:
+  setup:
+    desc: Install the pinned shell tools (shellcheck, shfmt, shellspec) with mise.
+    internal: true
+    cmds:
+      - mise install
+
+  lint:
+    desc: Lint the shell sources with shellcheck, check shfmt formatting and check the generated API docs are current.
+    internal: true
+    cmds:
+      - mise exec -- shellcheck $({{.SH_FILES}})
+      - mise exec -- shfmt -d -i 2 {{.SHFMT_DIRS}}
+      - task: lint:docs
+
+  lint:docs:
+    desc: Fail when docs/reference/<module>.md differs from what the shdoc annotations generate.
+    internal: true
+    cmds:
+      - task: docs:render
+        vars: {OUT: .tmp/reference}
+      - |
+        for m in {{.MODULES}}; do
+          if ! diff -u "docs/reference/$m.md" ".tmp/reference/$m.md"; then
+            echo "docs/reference/$m.md is stale: run 'task format' and commit it" >&2
+            exit 1
+          fi
+        done
+
+  format:
+    desc: Format the shell sources with shfmt and regenerate the API docs.
+    internal: true
+    cmds:
+      - mise exec -- shfmt -w -i 2 {{.SHFMT_DIRS}}
+      - task: docs:render
+        vars: {OUT: docs/reference}
+
+  docs:render:
+    desc: Render each src/lib module's shdoc annotations to OUT/<module>.md, mdformat-clean.
+    internal: true
+    requires:
+      vars: [OUT]
+    cmds:
+      - mkdir -p {{.OUT}}
+      - for m in {{.MODULES}}; do gawk -f scripts/shdoc <"src/lib/$m.sh" >"{{.OUT}}/$m.md"; done
+      - uv run --group docs mdformat {{range $m := splitList " " .MODULES}}{{$.OUT}}/{{$m}}.md {{end}}
+
+  test:
+    desc: Run the ShellSpec suite under bash, or pass shellspec arguments after --.
+    cmds:
+      - mise exec -- shellspec {{.CLI_ARGS}} tests/
+
+  test:zsh:
+    desc: Run the ShellSpec suite under zsh.
+    cmds:
+      - mise exec -- shellspec --shell zsh tests/
+
+  test:coverage:
+    desc: Run the ShellSpec suite under bash with kcov; HTML, lcov and cobertura reports in coverage/ (Linux only — macOS blocks kcov).
+    cmds:
+      - mise exec -- shellspec --shell bash --kcov --kcov-options '--include-path=src/lib,src/source.sh,dist/install.sh,dist/shkit/rnfshk.sh,dist/shkit/commands' tests/
+
+  build:
+    desc: Build the dist/shkit tree, the tarball and the loose release assets.
+    internal: true
+    cmds:
+      - bash scripts/build.sh
+
+  install:
+    desc: Build, then install the distribution into ~/.rn-forge (versioned, with a current symlink).
+    cmds:
+      - task: build
+      - bash dist/shkit/install.sh
+
+  clean:
+    desc: Remove the coverage report.
+    internal: true
+    cmds:
+      - rm -rf coverage
+
+  version:
+    desc: Print VERSION, or bump it (pass -- patch|minor|major); review and commit it yourself.
+    silent: true
+    cmds:
+      - |
+        part="{{.CLI_ARGS}}"
+        if [ -z "$part" ]; then cat VERSION; echo; exit 0; fi
+        IFS=. read -r major minor patch <VERSION || true
+        case "$part" in
+          major) major=$((major + 1)); minor=0; patch=0 ;;
+          minor) minor=$((minor + 1)); patch=0 ;;
+          patch) patch=$((patch + 1)) ;;
+          *) echo "pass patch, minor or major" >&2; exit 1 ;;
+        esac
+        printf '%s.%s.%s' "$major" "$minor" "$patch" >VERSION
+        echo "Bumped VERSION to $(cat VERSION)"
+
+  release:state:
+    desc: "CI only: Print the release's state for v<VERSION> as $GITHUB_OUTPUT lines."
+    cmds:
+      - '{{.DEVOPS}} release-state "v$(cat VERSION)"'
+
+  release:source:
+    desc: "CI only: Check out the tagged source of a resumed release (with TAG), print its commit."
+    cmds:
+      - '{{.DEVOPS}} release-source "$TAG"'
+
+  release:publish:
+    desc: "CI only: Publish the GitHub release for TAG, from the built assets, at SOURCE_SHA."
+    cmds:
+      - '{{.DEVOPS}} release-publish "$TAG" --title "$TAG" --target "$SOURCE_SHA" {{.ASSETS}}'
