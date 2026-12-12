@@ -1,0 +1,20 @@
+name: Set up the shell tools
+description: >-
+  Install the shell tools .mise.toml pins (shellcheck, shfmt, shellspec). kiln's
+  setup action runs this as its last step ([ci.hooks] setup), so every job that
+  sets up the toolchain has them.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the mise tools
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      with:
+        install: true
+        cache: true
+
+    # shdoc (`task lint`'s docs check) needs gawk; Ubuntu ships mawk.
+    - name: Install gawk
+      if: runner.os == 'Linux'
+      shell: bash
+      run: command -v gawk >/dev/null || { sudo apt-get update && sudo apt-get install -y gawk; }

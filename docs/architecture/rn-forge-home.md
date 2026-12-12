@@ -1,8 +1,10 @@
 # Plan: shkit's installer writes the rn-forge home's `env.sh`
 
-**Status:** planned (2026-11-20), revised for pykit F50.1 / ADR-0019 (2026-12-12)
-**Audience:** the implementing agent. Read [CLAUDE.md](../../CLAUDE.md) first.
-Its bash and zsh constraints override anything here that contradicts them.
+**Status:** built (2026-12-12), revised for pykit F50.1 / ADR-0019.
+
+**Audience:** the implementing agent. Read
+[AGENTS.md](https://github.com/rn-forge/shkit/blob/main/AGENTS.md) first. Its
+bash and zsh constraints override anything here that contradicts them.
 
 ## Why this exists
 
@@ -20,7 +22,8 @@ and `completions/` on zsh's `fpath`. Every rn-forge installer writes it. pykit's
 macsetup always runs it first, so macsetup's products get the file without
 writing it themselves.
 
-pykit's [F50.1](https://github.com/rn-forge/pykit/blob/main/docs/specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md)
+pykit's
+[F50.1](https://github.com/rn-forge/pykit/blob/main/docs/specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md)
 ([ADR-0019](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0019.md))
 refined the contract after this plan was written:
 
@@ -28,25 +31,26 @@ refined the contract after this plan was written:
   directory per product. `bin`, `completions` and `env.sh` cannot be product
   names.
 - Inside `<product>/`, the installer owns `versions/`, `current`, `state.json`,
-  `.work/` and `.lock`; the product owns everything else, and `uninstall` keeps
-  it.
+  `.work/` and `.lock`; the product owns everything else, and `uninstall`
+  keeps it.
 
-shkit's product name is the constant `shkit`, which is not reserved, so there
-is no name to check. `install.sh` already writes only `bin/rnfshk` and `shkit/`
-at the top level (plus `env.sh` from this plan). `migrate_legacy` removes the
-old top-level `rn-forge.sh`, which keeps the top level clean. Inside `shkit/`,
-two of the installer's own entries use names the contract does not have:
-`.install.lock` and the scratch copy `.tmp-<version>-<pid>`. Step 3 renames them.
-The `v<version>/` directories stay where they are (see Out of scope).
+shkit's product name is the constant `shkit`, which is not reserved, so there is
+no name to check. `install.sh` already writes only `bin/rnfshk` and `shkit/` at
+the top level (plus `env.sh` from this plan). `migrate_legacy` removes the old
+top-level `rn-forge.sh`, which keeps the top level clean. Inside `shkit/`, two
+of the installer's own entries use names the contract does not have:
+`.install.lock` and the scratch copy `.tmp-<version>-<pid>`. Step 3 renames
+them. The `v<version>/` directories stay where they are (see Out of scope).
 
 ## What to do
 
 1. **Add `write_env` to `src/install.sh`.** It writes `${RNF_HOME}/env.sh` from
    the contract's text, with `<home>` replaced by `${RNF_HOME}` as an absolute
    path. Make it absolute the way pykit does, without resolving symlinks:
-   `(cd "${RNF_HOME}" && pwd)`, never `pwd -P` (on macOS `-P` turns `/tmp` into
-   `/private/tmp`, and the two writers' bytes would differ). `RNF_HOME` defaults
-   to `~/.rn-forge` when it is unset or empty. Apply the contract's rule:
+   `(cd "${RNF_HOME}" && pwd)`, never `pwd -P` (on macOS `-P` turns `/tmp`
+   into `/private/tmp`, and the two writers' bytes would differ). `RNF_HOME`
+   defaults to `~/.rn-forge` when it is unset or empty. Apply the contract's
+   rule:
 
     - a missing file, or one whose first line names a lower schema than `1`, is
       written;
@@ -63,25 +67,25 @@ The `v<version>/` directories stay where they are (see Out of scope).
     Read the number with `sed` or parameter expansion, not zsh-only syntax.
     Write to a temp file in `${RNF_HOME}`, then `mv` it into place.
 
-2. **Call it on every install path.** Call it from `install_dist`, after the
-   links are in place. Call it from `fetch_and_install` before its
-   "already up to date" `return 0`, so that a machine already on the current
-   shkit still gets the file the first time this version of `install.sh` runs.
-   The bundle (and so `log_*`) is not sourced on that path. There, print the
-   warning and the hint with `echo ... >&2`, prefixed with `install.sh:` like the
-   path's other messages. Do not source the bundle from inside a function (see
+1. **Call it on every install path.** Call it from `install_dist`, after the
+   links are in place. Call it from `fetch_and_install` before its "already up
+   to date" `return 0`, so that a machine already on the current shkit still
+   gets the file the first time this version of `install.sh` runs. The bundle
+   (and so `log_*`) is not sourced on that path. There, print the warning and
+   the hint with `echo ... >&2`, prefixed with `install.sh:` like the path's
+   other messages. Do not source the bundle from inside a function (see
    CLAUDE.md).
 
-3. **Use the contract's installer-owned names inside `shkit/`.** The install
+1. **Use the contract's installer-owned names inside `shkit/`.** The install
    lock becomes `${RNF_HOME}/shkit/.lock` (was `.install.lock`). The scratch
    copy in `install_dist` goes under `${RNF_HOME}/shkit/.work/` (was
    `${PRODUCT_HOME}/.tmp-<version>-<pid>`). Keep the scratch dir unique per
-   run (`.work/<version>-$$`), keep the rm+mv swap, and remove `.work/` once it
-   is empty. Update the comments that name the old paths. Nothing else in
+   run (`.work/<version>-$$`), keep the rm+mv swap, and remove `.work/` once
+   it is empty. Update the comments that name the old paths. Nothing else in
    `shkit/` changes.
 
-4. **Print the hint.** When no `PATH` entry equals `<home>/bin` (compare
-   entries split on `:`, ignoring a trailing `/`), the install's last output is
+1. **Print the hint.** When no `PATH` entry equals `<home>/bin` (compare entries
+   split on `:`, ignoring a trailing `/`), the install's last output is
    pykit's hint, as `log_notice` lines with `<home>` as in step 1:
 
     ```text
@@ -92,11 +96,11 @@ The `v<version>/` directories stay where they are (see Out of scope).
 
     Never edit an rc file.
 
-5. **Docs.** In the README's install section, replace any advice to add
+1. **Docs.** In the README's install section, replace any advice to add
    `~/.rn-forge/bin` to `PATH` by hand with the `env.sh` line, and link the
    contract. Show `.lock` in the README's layout tree only if the tree already
-   lists hidden entries; it does not today, so leave the tree alone. `docs/` is generated, so this page is the only hand-written one
-   there.
+   lists hidden entries; it does not today, so leave the tree alone. `docs/`
+   is generated, so this page is the only hand-written one there.
 
 ## Tests (shellspec, `tests/install_spec.sh`)
 
@@ -127,10 +131,11 @@ Run `mise run verify-local`. Do not commit or push; the reviewer does.
   `home.env-stale` and `home.not-on-path`; a shkit equivalent is its own plan.
 - Bash completion. The contract covers zsh only.
 - Moving `shkit/v<version>/` under `shkit/versions/`. The contract's `versions/`
-  is pykit's layout. Moving shkit's would break every vendored `source.sh` that
-  pins `RNF_VERSION` (it sources `shkit/v<version>/shkit.sh`), and `rnfshk
-  cleanup` from older dists. shkit has no `uninstall`, so nothing removes the
-  product's data. If shkit ever adds one, move the versions in that plan.
+  is pykit's layout. Moving shkit's would break every vendored `source.sh`
+  that pins `RNF_VERSION` (it sources `shkit/v<version>/shkit.sh`), and
+  `rnfshk cleanup` from older dists. shkit has no `uninstall`, so nothing
+  removes the product's data. If shkit ever adds one, move the versions in
+  that plan.
 - An `uninstall` command or a reserved-name check. shkit installs only itself,
   under a fixed name.
 - macsetup's own changes, which are planned in macsetup's
