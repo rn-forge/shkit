@@ -77,6 +77,7 @@ env_sourced_twice_has_bin_once() {
   count="$("$shell_bin" -c ". '${RNF_HOME}/env.sh'; . '${RNF_HOME}/env.sh'; printf '%s\n' \"\$PATH\"" | tr ':' '\n' | grep -cx "$(cd "${RNF_HOME}" && pwd)/bin")"
   [ "$count" = "1" ]
 }
+zsh_missing() { ! command -v zsh >/dev/null 2>&1; }
 current_points_to() { [ "$(readlink "${RNF_HOME}/shkit/current")" = "$1" ]; }
 rnfshk_link_resolves_to() {
   [ "$(rnf_realpath "${RNF_HOME}/bin/rnfshk")" = "$(rnf_realpath "${RNF_HOME}/shkit/${1}/rnfshk.sh")" ]
@@ -218,7 +219,7 @@ Assert env_sourced_twice_has_bin_once bash
 End
 
 It 'writes an env.sh that adds bin to PATH once under zsh'
-Skip if 'zsh is not installed' ! command -v zsh >/dev/null 2>&1
+Skip if 'zsh is not installed' zsh_missing
 bash "${tmpdir}/dist/install.sh" 2>/dev/null
 Assert env_sourced_twice_has_bin_once zsh
 End
