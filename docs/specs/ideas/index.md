@@ -10,3 +10,4 @@ epic or feature and deletes both; a dropped idea's row and page are deleted too.
 
 | Idea | Summary | Source |
 | -- | -- | -- |
+| Prune merged branches | Extend `git_prune` to delete local branches already merged into a target branch (default `main`) even while their upstream exists, and optionally the matching branches on `origin`. Never deletes the current or target branch; deletion stays opt-in. `git_prune` already covers `git remote prune origin`, branches whose upstream is gone, and `--all` for never-pushed ones | GitHub issue #6 |
