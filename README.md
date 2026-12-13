@@ -52,7 +52,8 @@ the hood).
 
 The installer writes `~/.rn-forge/env.sh`, which puts `~/.rn-forge/bin` on
 `PATH` (and `completions/` on zsh's `fpath`); it never edits your rc file.
-Either way, add to your shell RC to activate (before `compinit`):
+Either way, add to your shell RC to activate (before `compinit`, so zsh picks up
+the `rnfshk` completion):
 
 ```sh
 source "$HOME/.rn-forge/env.sh"

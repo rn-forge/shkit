@@ -119,11 +119,13 @@ chmod +x "$DIST"
 } >"$MAP"
 
 # Stage the rest of the dist tree: dispatcher bin, installer, subcommand
-# scripts (commands/), VERSION.
+# scripts (commands/), zsh completion (completions/), VERSION.
 cp -f "${REPO_ROOT}/src/rnfshk.sh" "${STAGE}/rnfshk.sh"
 cp -f "${REPO_ROOT}/src/install.sh" "${STAGE}/install.sh"
 mkdir -p "${STAGE}/commands"
 cp -f "${REPO_ROOT}"/src/commands/*.sh "${STAGE}/commands/"
+mkdir -p "${STAGE}/completions"
+cp -f "${REPO_ROOT}/src/completions/_rnfshk" "${STAGE}/completions/_rnfshk"
 cp -f "${REPO_ROOT}/VERSION" "${STAGE}/VERSION"
 chmod +x "${STAGE}/rnfshk.sh" "${STAGE}/install.sh" "${STAGE}"/commands/*.sh
 

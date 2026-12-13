@@ -7,7 +7,8 @@
 Describe 'install.sh'
 # Stage a dist tree (install.sh sources its sibling bundle for log_* helpers).
 make_dist() {
-  mkdir -p "${1}/commands"
+  mkdir -p "${1}/commands" "${1}/completions"
+  cp src/completions/_rnfshk "${1}/completions/_rnfshk"
   cat >"${1}/shkit.sh" <<EOF
 _RNF_VERSION="${2} (test)"
 log_verbose() { :; }
@@ -70,7 +71,7 @@ no_scratch_left() {
   [ -z "$(find "${RNF_HOME}/shkit" -mindepth 1 -maxdepth 1 \( -name '.work' -o -name '.tmp-*' \))" ]
 }
 top_level_is_clean() {
-  [ "$(find "${RNF_HOME}" -mindepth 1 -maxdepth 1 | sed 's|.*/||' | sort | tr '\n' ' ')" = "bin env.sh shkit " ]
+  [ "$(find "${RNF_HOME}" -mindepth 1 -maxdepth 1 | sed 's|.*/||' | sort | tr '\n' ' ')" = "bin completions env.sh shkit " ]
 }
 env_sourced_twice_has_bin_once() {
   local shell_bin="$1" count
@@ -83,6 +84,11 @@ rnfshk_link_resolves_to() {
   [ "$(rnf_realpath "${RNF_HOME}/bin/rnfshk")" = "$(rnf_realpath "${RNF_HOME}/shkit/${1}/rnfshk.sh")" ]
 }
 
+completion_link_ok() {
+  [ "$(readlink "${RNF_HOME}/completions/_rnfshk")" = "../shkit/current/completions/_rnfshk" ] &&
+    [ -f "${RNF_HOME}/completions/_rnfshk" ]
+}
+
 Describe 'run next to an unpacked dist (local mode)'
 It 'installs the dist tree versioned with current and bin symlinks'
 When run script "${tmpdir}/dist/install.sh"
@@ -91,6 +97,7 @@ The error should include 'installed (current -> v1.0.0)'
 The file "${RNF_HOME}/shkit/v1.0.0/shkit.sh" should be exist
 Assert current_points_to v1.0.0
 Assert rnfshk_link_resolves_to v1.0.0
+Assert completion_link_ok
 End
 
 It 'flips current to a newer version and keeps the old one'
@@ -111,6 +118,7 @@ The status should equal 0
 The error should include 'installed (current -> v1.0.0)'
 The file "${RNF_HOME}/shkit/v1.0.0/shkit.sh" should be exist
 Assert current_points_to v1.0.0
+Assert completion_link_ok
 End
 
 It 'removes a legacy pre-0.2.0 single-file install'

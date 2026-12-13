@@ -5,6 +5,7 @@
 #   ${RNF_HOME}/shkit/<version>/   copy of the dist tree
 #   ${RNF_HOME}/shkit/current      symlink to the active version
 #   ${RNF_HOME}/bin/rnfshk         symlink to current/rnfshk.sh
+#   ${RNF_HOME}/completions/_rnfshk  symlink to current/completions/_rnfshk
 #   ${RNF_HOME}/env.sh             PATH/fpath setup for the rn-forge home
 #                                  (https://github.com/rn-forge/pykit/blob/main/packages/rn-forge-tooling/docs/guides/home.md)
 #
@@ -244,7 +245,7 @@ acquire_install_lock() {
 
 install_dist() {
   log_info "Installing distribution ${DIST_VERSION} ..."
-  mkdir -p "${RNF_HOME}/bin" "${PRODUCT_HOME}"
+  mkdir -p "${RNF_HOME}/bin" "${RNF_HOME}/completions" "${PRODUCT_HOME}"
   acquire_install_lock
 
   # canonicalize before comparing — SRC_ROOT is fully resolved, DIST_PATH may not be
@@ -264,9 +265,10 @@ install_dist() {
     log_info "${DIST_PATH} already holds ${DIST_VERSION}, skipping copy"
   fi
 
-  log_info "Linking ${PRODUCT_HOME}/current -> ${DIST_VERSION} and ${RNF_HOME}/bin/rnfshk"
+  log_info "Linking ${PRODUCT_HOME}/current -> ${DIST_VERSION}, ${RNF_HOME}/bin/rnfshk and ${RNF_HOME}/completions/_rnfshk"
   ln -sfn "${DIST_VERSION}" "${PRODUCT_HOME}/current"
   ln -sfn "../shkit/current/rnfshk.sh" "${RNF_HOME}/bin/rnfshk"
+  ln -sfn "../shkit/current/completions/_rnfshk" "${RNF_HOME}/completions/_rnfshk"
   write_env
 }
 

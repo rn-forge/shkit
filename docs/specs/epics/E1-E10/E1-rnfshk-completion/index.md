@@ -9,7 +9,7 @@
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F1.1 — Install a zsh completion for rnfshk](F1.1-zsh-completion.md) | Active | release-1 | 1 New |
+| [F1.1 — Install a zsh completion for rnfshk](F1.1-zsh-completion.md) | Active | release-1 | 1 Closed |
 
 <!-- END derived features -->
 
