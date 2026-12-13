@@ -2,14 +2,15 @@
 
 |  |  |
 | -- | -- |
-| **State** | Active |
+| **State** | Closed |
 | **Start Date** | 2026-12-13 |
+| **Closed Date** | 2026-12-13 |
 
 <!-- BEGIN derived features -->
 
 | Feature | State | Iteration | Stories |
 | -- | -- | -- | -- |
-| [F1.1 — Install a zsh completion for rnfshk](F1.1-zsh-completion.md) | Active | release-1 | 1 Closed |
+| [F1.1 — Install a zsh completion for rnfshk](F1.1-zsh-completion.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
 

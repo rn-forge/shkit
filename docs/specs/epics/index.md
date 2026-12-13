@@ -13,11 +13,7 @@ Jump to:
 
 ## By status
 
-### Active
-
-| Epic | State | Features | Iterations |
-| -- | -- | -- | -- |
-| [E1 — rnfshk zsh completion](E1-E10/E1-rnfshk-completion/index.md) | Active | 1 Active | release-1 |
+Every epic is Closed.
 
 ## By number
 
@@ -25,6 +21,6 @@ Jump to:
 
 | Epic | State | Features | Iterations |
 | -- | -- | -- | -- |
-| [E1 — rnfshk zsh completion](E1-E10/E1-rnfshk-completion/index.md) | Active | 1 Active | release-1 |
+| [E1 — rnfshk zsh completion](E1-E10/E1-rnfshk-completion/index.md) | Closed | 1 Closed | release-1 |
 
 <!-- END derived epics -->
