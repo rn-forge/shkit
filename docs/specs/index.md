@@ -11,6 +11,7 @@ sections below are derived from the epic, feature and release pages by
 
 | Release | Status | Features |
 | -- | -- | -- |
+| [Release 1 — v1.1.0](../releases/release-1/index.md) | in progress | 1 Active |
 
 ## Backlog
 
