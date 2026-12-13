@@ -1,0 +1,19 @@
+#compdef rnfshk
+# zsh completion for rnfshk: offers the sub-commands of the installed dist.
+
+_rnfshk() {
+  local -a subcmds
+  local f
+
+  (( CURRENT == 2 )) || return 0
+
+  for f in ${commands[rnfshk]:A:h}/commands/*.sh(N); do
+    f=${f:t:r}
+    subcmds+=( ${f//_/-} )
+  done
+  subcmds+=( help )
+
+  _describe -t commands 'rnfshk sub-command' subcmds
+}
+
+_rnfshk "$@"

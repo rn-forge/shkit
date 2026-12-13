@@ -84,6 +84,10 @@ nav:
   - Specs:
       - specs/index.md
       - Epics: specs/epics/index.md
+      - E1–E10:
+          - E1 — rnfshk zsh completion:
+              - specs/epics/E1-E10/E1-rnfshk-completion/index.md
+              - F1.1 — Install a zsh completion for rnfshk: specs/epics/E1-E10/E1-rnfshk-completion/F1.1-zsh-completion.md
       - Ideas:
           - specs/ideas/index.md
   - Decisions: adr/index.md
