@@ -19,7 +19,7 @@ installer's rn-forge home `env.sh` (merged in PR #8, unreleased) and the
 
 | Feature | Epic | State |
 | -- | -- | -- |
-| [F1.1 — Install a zsh completion for rnfshk](../../specs/epics/E1-E10/E1-rnfshk-completion/F1.1-zsh-completion.md) | E1 | Closed |
+| [F1.1 — Install a zsh completion for rnfshk](../../../specs/epics/E1-E10/E1-rnfshk-completion/F1.1-zsh-completion.md) | E1 | Closed |
 
 <!-- END derived scope -->
 
