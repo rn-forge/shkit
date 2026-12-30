@@ -50,7 +50,7 @@ nav:
   - Home: index.md
   - Architecture:
       - architecture/index.md
-      - "Plan: shkit's installer writes the rn-forge home's `env.sh`": architecture/rn-forge-home.md
+      - How the installer sets up the rn-forge home: architecture/rn-forge-home.md
   - Guides:
       - guides/index.md
       - Development: guides/development.md
@@ -60,13 +60,13 @@ nav:
   - Reference:
       - reference/index.md
       - console.sh: reference/console.md
-      - core.sh: reference/core.md
-      - git.sh: reference/git.md
       - log.sh: reference/log.md
-      - print.sh: reference/print.md
+      - core.sh: reference/core.md
+      - validate.sh: reference/validate.md
       - proc.sh: reference/proc.md
       - script.sh: reference/script.md
-      - validate.sh: reference/validate.md
+      - print.sh: reference/print.md
+      - git.sh: reference/git.md
   - Releases: releases/index.md
   - Specs:
       - specs/index.md
@@ -77,5 +77,8 @@ nav:
               - F1.1 — Install a zsh completion for rnfshk: specs/epics/E1-E10/E1-rnfshk-completion/F1.1-zsh-completion.md
       - Ideas:
           - specs/ideas/index.md
+          - Problems found in the docs review: specs/ideas/problems-found-in-the-docs-review.md
+          - Release after the secret scan: specs/ideas/release-after-the-secret-scan.md
+          - Revisit script.sh: specs/ideas/revisit-script-sh.md
   - Decisions: adr/index.md
 # END derived nav

@@ -1,13 +1,20 @@
 # Release 1 — v1.1.0
 
+After you update to `v1.1.0`, zsh completes the sub-commands of `rnfshk`, the
+command that manages an installed shkit, when you press Tab. For that, your
+shell's rc file must source `env.sh` before `compinit`, the call that turns
+completion on.
+
+`env.sh` is new in this release too. The installer writes it, and it puts the
+commands and completions of every rn-forge tool within reach of your shell. It
+was merged in PR #8, after `v1.0.2`.
+
+This is the first release planned as epics, features and stories.
+
 |  |  |
 | -- | -- |
 | **Status** | in progress |
 | **Start Date** | 2026-12-13 |
-
-The first release cut under the kiln taxonomy, `v1.1.0`. It ships the
-installer's rn-forge home `env.sh` (merged in PR #8, unreleased) and the
-`rnfshk` zsh completion.
 
 ## Entry criteria
 
@@ -27,7 +34,7 @@ installer's rn-forge home `env.sh` (merged in PR #8, unreleased) and the
 
 | Epic | Delivered | Closed |
 | -- | -- | -- |
-| — | `install.sh` writes the rn-forge home `env.sh`; install lock and scratch dir renamed to `shkit/.lock` and `shkit/.work` | 2026-12-12 |
+| — | `install.sh` writes `env.sh` in the rn-forge home, the directory all rn-forge tools share; install lock and scratch dir renamed to `shkit/.lock` and `shkit/.work` | 2026-12-12 |
 
 ## Decisions
 
@@ -39,7 +46,8 @@ None.
 
 ## Progress
 
-F1.1 is closed. Next: merge to `main`, so CI publishes `v1.1.0`.
+F1.1 is closed and merged to `main`, and CI published `v1.1.0` on 2026-12-13.
+Next: check the exit criteria below and record the release under Shipped.
 
 ## Commits
 
