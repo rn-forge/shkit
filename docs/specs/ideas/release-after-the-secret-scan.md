@@ -17,7 +17,7 @@ consequence, without a reason for accepting it.
 - **The gap is `secret-scan`.** `dependency-review` runs only on pull requests,
   so on the push that releases it is skipped, and there is nothing to wait
   for.
-- **The fix may belong in kiln.** `ci.yml` is generated, so shkit cannot reorder
-  its jobs by hand. Either kiln lets the `shell` job wait for `secret-scan`,
-  or the release moves out of it, to a job that runs after `checks-ok`.
-- **The alternative is to accept it,** and add the reason to ADR-0001.
+- **The fix belongs in kiln,** decided on 2026-12-30: the `shell` job will wait
+  for `secret-scan` as well as `validate`. `ci.yml` is generated, so shkit
+  cannot reorder its jobs by hand. Once kiln supports this, shkit raises its
+  kiln version and corrects the consequence in ADR-0001.
