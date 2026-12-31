@@ -3,8 +3,7 @@
 [Back to the ideas](index.md)
 
 `script.sh` is the module with a script's help text, error handling for invalid
-arguments, and prompts. It has two faults, and one open question about its
-scope.
+arguments, and prompts. It has two faults to fix.
 
 - **`show_help` prints color codes as text.** In a terminal, the usage line
   reads `\033[1;33mUsage: …\033[0m`. The function passes the color to `printf`
@@ -16,6 +15,7 @@ scope.
   Its example uses `log_warn`, and the function is `log_warning`. Copying the
   example fails with `log_warn: command not found`. The fix is in the comments
   in `src/lib/script.sh`, from which `docs/reference/script.md` is generated.
-- **Should it parse arguments and set exit traps?** The README described the
-  module that way until 2026-12-29, but it does neither. Either add them, or
-  settle that they are out of scope.
+
+Parsing arguments and setting exit traps are out of scope, decided on
+2026-12-30: nothing is known to need them. The README described the module that
+way until 2026-12-29, but it never did either.

@@ -20,6 +20,6 @@ deleted when an idea is dropped.
 | Idea | Summary | Source |
 | -- | -- | -- |
 | Prune merged branches | Extend `git_prune` to delete local branches already merged into a target branch (default `main`) even while their upstream exists, and optionally the matching branches on `origin`. Never deletes the current or target branch; deletion stays opt-in. `git_prune` already covers `git remote prune origin`, branches whose upstream is gone, and `--all` for never-pushed ones | GitHub issue #6, 2026-07-08 |
-| [Revisit script.sh](revisit-script-sh.md) | Fix two faults in `script.sh`, and decide whether it should parse arguments and set exit traps, as the README used to say. Script authors would get readable help text and an example that works | Owner request, 2026-12-29 |
+| [Revisit script.sh](revisit-script-sh.md) | Fix two faults in `script.sh`. Script authors would get readable help text and an example that works | Owner request, 2026-12-29 |
 | [Problems found in the docs review](problems-found-in-the-docs-review.md) | Fix the mismatches between code, comments and docs that turned up while the docs were rewritten. The first can make a script run without the library | Owner request, 2026-12-29 |
 | [Release after the secret scan](release-after-the-secret-scan.md) | Revisit why the CI release does not wait for `secret-scan` and `dependency-review`: make it wait, or record why it need not. Today a version can be published although the scan of the same push fails | Owner request, 2026-12-29 |
