@@ -1,142 +1,134 @@
-# Plan: shkit's installer writes the rn-forge home's `env.sh`
+# How the installer sets up the rn-forge home
 
-**Status:** built (2026-12-12), revised for pykit F50.1 / ADR-0019.
+rn-forge tools all install into one directory, the *rn-forge home*. It is
+`$RNF_HOME`, or `~/.rn-forge` when that is unset or empty. For their commands to
+work, your shell needs the home's `bin/` on `PATH`, and zsh needs its
+`completions/` on `fpath`, the list of directories where it looks for
+completions. One shared file, `env.sh`, does both, so one line in your shell's
+rc file sets up all of them.
 
-**Audience:** the implementing agent. Read
-[AGENTS.md](https://github.com/rn-forge/shkit/blob/main/AGENTS.md) first. Its
-bash and zsh constraints override anything here that contradicts them.
+Every rn-forge installer can write that file, so they must agree on what it says
+and on who owns what in the home. That agreement is a contract owned by pykit,
+rn-forge's Python repository, and published as the guide
+[The rn-forge home](https://github.com/rn-forge/pykit/blob/main/packages/rn-forge-tooling/docs/guides/home.md)
+([ADR-0017](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0017.md)
+and [ADR-0019](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0019.md)
+record the decisions). There are two writers:
 
-## Why this exists
+- `rn_forge.tooling.install.home.write_env` in pykit, for Python tools. It ships
+  from `rn-forge-tooling` 0.4.0, in pykit Release 11.
+- `write_env` in shkit's `src/install.sh`, for the shell. macsetup, another
+  rn-forge repository, always runs this installer before it installs anything
+  else, so it does not need a writer of its own.
 
-`$RNF_HOME` is now a written contract, owned by pykit
-([ADR-0017](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0017.md)).
-It is published as `rn-forge-tooling`'s guide
-[The rn-forge home](https://github.com/rn-forge/pykit/blob/main/packages/rn-forge-tooling/docs/guides/home.md),
-which ships with pykit Release 11 (`rn-forge-tooling` 0.4.0). pykit's writer is
-`rn_forge.tooling.install.home.write_env`; shkit's must produce the same bytes
-and the same messages.
+Both must produce the same bytes and print the same messages. This page explains
+how shkit's installer does its part.
 
-The home owns one shell file, `$RNF_HOME/env.sh`, which puts `bin/` on `PATH`
-and `completions/` on zsh's `fpath`. Every rn-forge installer writes it. pykit's
-`install` writes it for Python tools. shkit's `install.sh` is the shell writer:
-macsetup always runs it first, so macsetup's products get the file without
-writing it themselves.
+## What the installer writes
 
-pykit's
-[F50.1](https://github.com/rn-forge/pykit/blob/main/docs/specs/epics/E41-E50/E50-products-keep-to-their-directory/F50.1-product-data-under-the-product.md)
-([ADR-0019](https://github.com/rn-forge/pykit/blob/main/docs/adr/ADR-0019.md))
-refined the contract after this plan was written:
+```text
+$RNF_HOME/
+  env.sh                  PATH and fpath setup, shared by every tool
+  bin/rnfshk              link into shkit/current
+  completions/_rnfshk     link into shkit/current
+  shkit/                  shkit's own directory
+    v<version>/           one per installed version
+    current               link to the active version
+    .lock                 only while an install runs
+    .work/                scratch copy, removed after a successful install
+```
 
-- The top level of the home holds only `env.sh`, `bin/`, `completions/` and one
-  directory per product. `bin`, `completions` and `env.sh` cannot be product
-  names.
-- Inside `<product>/`, the installer owns `versions/`, `current`, `state.json`,
-  `.work/` and `.lock`; the product owns everything else, and `uninstall`
-  keeps it.
+The contract lets the top level hold only `env.sh`, `bin/`, `completions/` and
+one directory per product, the contract's word for an installed tool. So the
+installer also removes `rn-forge.sh`, the single file that shkit versions before
+0.2.0 left there. `bin`, `completions` and `env.sh` cannot be product names.
+shkit's name is fixed, so the installer does not check for that.
 
-shkit's product name is the constant `shkit`, which is not reserved, so there is
-no name to check. `install.sh` already writes only `bin/rnfshk` and `shkit/` at
-the top level (plus `env.sh` from this plan). `migrate_legacy` removes the old
-top-level `rn-forge.sh`, which keeps the top level clean. Inside `shkit/`, two
-of the installer's own entries use names the contract does not have:
-`.install.lock` and the scratch copy `.tmp-<version>-<pid>`. Step 3 renames
-them. The `v<version>/` directories stay where they are (see Out of scope).
+Inside a product's directory, the contract gives the installer `versions/`,
+`current`, `state.json`, `.work/` and `.lock`. Everything else belongs to the
+product, and an uninstall keeps it. shkit keeps its versions directly in
+`shkit/` instead, for the reason given under
+[Differences from the contract](#differences-from-the-contract).
 
-## What to do
+## When `env.sh` is written
 
-1. **Add `write_env` to `src/install.sh`.** It writes `${RNF_HOME}/env.sh` from
-   the contract's text, with `<home>` replaced by `${RNF_HOME}` as an absolute
-   path. Make it absolute the way pykit does, without resolving symlinks:
-   `(cd "${RNF_HOME}" && pwd)`, never `pwd -P` (on macOS `-P` turns `/tmp`
-   into `/private/tmp`, and the two writers' bytes would differ). `RNF_HOME`
-   defaults to `~/.rn-forge` when it is unset or empty. Apply the contract's
-   rule:
+The first line of `env.sh` names the version, or *schema*, of its format:
 
-    - a missing file, or one whose first line names a lower schema than `1`, is
-      written;
-    - a file naming schema `1` or higher is left alone;
-    - a file whose first line is not a schema line is left alone, with
-      `log_warning "<path> has no rn-forge schema line; left it alone"`, the
-      message pykit prints.
+```text
+# rn-forge home environment, schema <n>. Written by rn-forge installers; do not edit.
+```
 
-    The schema line is
-    `# rn-forge home environment, schema <n>. Written by rn-forge installers; do not edit.`.
-    A first line is a schema line when it matches the extended regex
-    `^# rn-forge home environment, schema [0-9]+\.` (pykit's
-    `^# rn-forge home environment, schema (\d+)\.`). An empty file is not one.
-    Read the number with `sed` or parameter expansion, not zsh-only syntax.
-    Write to a temp file in `${RNF_HOME}`, then `mv` it into place.
+`write_env` writes schema 1. It reads that line first, so that it replaces an
+outdated file but never a newer one, or one that you wrote yourself:
 
-1. **Call it on every install path.** Call it from `install_dist`, after the
-   links are in place. Call it from `fetch_and_install` before its "already up
-   to date" `return 0`, so that a machine already on the current shkit still
-   gets the file the first time this version of `install.sh` runs. The bundle
-   (and so `log_*`) is not sourced on that path. There, print the warning and
-   the hint with `echo ... >&2`, prefixed with `install.sh:` like the path's
-   other messages. Do not source the bundle from inside a function (see
-   CLAUDE.md).
+| `env.sh` | What `write_env` does |
+| -- | -- |
+| Missing | Writes it |
+| Names a schema lower than 1 | Rewrites it |
+| Names schema 1 or higher | Leaves it alone |
+| First line is not a schema line, or the file is empty | Leaves it alone and warns `<path> has no rn-forge schema line; left it alone` |
 
-1. **Use the contract's installer-owned names inside `shkit/`.** The install
-   lock becomes `${RNF_HOME}/shkit/.lock` (was `.install.lock`). The scratch
-   copy in `install_dist` goes under `${RNF_HOME}/shkit/.work/` (was
-   `${PRODUCT_HOME}/.tmp-<version>-<pid>`). Keep the scratch dir unique per
-   run (`.work/<version>-$$`), keep the rm+mv swap, and remove `.work/` once
-   it is empty. Update the comments that name the old paths. Nothing else in
-   `shkit/` changes.
+A first line counts as a schema line when it matches the extended regex
+`^# rn-forge home environment, schema [0-9]+\.`.
 
-1. **Print the hint.** When no `PATH` entry equals `<home>/bin` (compare entries
-   split on `:`, ignoring a trailing `/`), the install's last output is
-   pykit's hint, as `log_notice` lines with `<home>` as in step 1:
+The file holds the home's absolute path. `write_env` gets it with `pwd` and not
+`pwd -P`, which would resolve symlinks. On macOS that turns `/tmp` into
+`/private/tmp`, and the file would no longer match the one pykit writes. The new
+text goes to a temporary file in the home, which is then moved into place.
 
-    ```text
-    <home>/bin is not on PATH. To use it in this shell, run:
-      source "<home>/env.sh"
-    and add that line to your shell's rc file, before compinit.
-    ```
+This happens on every install path: after an install has set its links, and also
+when the installer finds that you already have the version it downloaded. If it
+wrote the file only after an install, a machine that was already up to date
+would not get it.
 
-    Never edit an rc file.
+## The `PATH` hint
 
-1. **Docs.** In the README's install section, replace any advice to add
-   `~/.rn-forge/bin` to `PATH` by hand with the `env.sh` line, and link the
-   contract. Show `.lock` in the README's layout tree only if the tree already
-   lists hidden entries; it does not today, so leave the tree alone. `docs/`
-   is generated, so this page is the only hand-written one there.
+The installer never edits your rc file. When no `PATH` entry is the home's
+`bin/`, ignoring a trailing `/`, its last output tells you what to add:
 
-## Tests (shellspec, `tests/install_spec.sh`)
+```text
+<home>/bin is not on PATH. To use it in this shell, run:
+  source "<home>/env.sh"
+and add that line to your shell's rc file, before compinit.
+```
 
-- `tests/fixtures/env.sh.expected` is the contract's code block rendered for
-  `/tmp/rnf-home`, copied byte for byte from the contract page. A comment at
-  the top of the spec names the page as its source. `write_env` into an empty
-  home produces exactly that file.
-- A schema-0 file is rewritten. Schema-1 and schema-2 files are unchanged. A
-  file without a schema line is unchanged, and the run warns.
-- The already-up-to-date path writes `env.sh` into a home that has none.
-- With `${RNF_HOME}/bin` on `PATH`, the hint does not print. Without it, the
-  hint's three lines are the last output, exactly as in step 3.
-- The existing lock tests use `${RNF_HOME}/shkit/.lock`: a concurrent install
-  leaves no `.lock` behind, and a held `.lock` makes the install fail with
-  `could not acquire install lock`. After a successful install, no `.work/`
-  and no `.tmp-*` entry is left in `${RNF_HOME}/shkit/`.
-- After an install, the top level of `${RNF_HOME}` holds only `bin`, `env.sh`
-  and `shkit` (use `find -mindepth 1 -maxdepth 1`, not a glob).
-- Under both bash and zsh (`test-all`), sourcing the written file twice leaves
-  `${RNF_HOME}/bin` on `PATH` exactly once.
+These lines, and the warning above, normally go through shkit's own `log_*`
+functions. When the installer stops because you are up to date, it has not
+loaded the library, so it prints them with `echo` and an `install.sh:` prefix.
 
-Run `mise run verify-local`. Do not commit or push; the reviewer does.
+## Locking and the scratch copy
 
-## Out of scope
+Two installs can run at once, such as parallel CI jobs that share a cached home.
+The installer therefore holds a lock, the directory `shkit/.lock`, while it
+works. A second install waits for it, by default for 30 seconds, and then fails
+with `could not acquire install lock`. It does not delete the lock, because the
+first install may only be slow.
 
-- A `rnfshk` command for `env.sh`: `install.sh` is the only writer.
-- A `doctor` check for the hookup. pykit's `doctor` reports `home.env-missing`,
-  `home.env-stale` and `home.not-on-path`; a shkit equivalent is its own plan.
-- Bash completion. The contract covers zsh only.
-- Moving `shkit/v<version>/` under `shkit/versions/`. The contract's `versions/`
-  is pykit's layout. Moving shkit's would break every vendored `source.sh`
-  that pins `RNF_VERSION` (it sources `shkit/v<version>/shkit.sh`), and
-  `rnfshk cleanup` from older dists. shkit has no `uninstall`, so nothing
-  removes the product's data. If shkit ever adds one, move the versions in
-  that plan.
-- An `uninstall` command or a reserved-name check. shkit installs only itself,
-  under a fixed name.
-- macsetup's own changes, which are planned in macsetup's
-  `docs/specs/rn-forge-home.md`.
+The installer copies a new version to `shkit/.work/<version>-<pid>` first, then
+removes any old copy of that version and moves the new one into place. A copy
+that fails halfway leaves only the scratch directory broken. `.work/` is removed
+once it is empty.
+
+## Differences from the contract
+
+- **Versions are in `shkit/v<version>/`, not `shkit/versions/`.** A script can
+  carry its own copy of `source.sh` and pin `RNF_VERSION`, and that copy
+  sources `shkit/v<version>/shkit.sh`. Moving the versions would break every
+  such script, and `rnfshk cleanup` in versions already installed.
+- **There is no uninstall**, so nothing in shkit removes the product's data. If
+  one is ever added, the versions should move at the same time.
+
+shkit also leaves these out:
+
+- `rnfshk` has no command for `env.sh`. `install.sh` is shkit's only writer.
+- shkit has no `doctor` command to check that your shell sources `env.sh`. The
+  installer only looks for `bin/` on `PATH`, as above. pykit's `doctor`
+  reports `home.env-missing`, `home.env-stale` and `home.not-on-path`.
+- There is no bash completion, because the contract covers zsh only.
+
+## Tests
+
+`tests/install_spec.sh` tests when `env.sh` is written, the hint, the lock and
+what an install leaves behind. `tests/fixtures/env.sh.expected` is the
+contract's `env.sh`, copied byte for byte and rendered for the home
+`/tmp/rnf-home`. The tests compare the installer's file with it.

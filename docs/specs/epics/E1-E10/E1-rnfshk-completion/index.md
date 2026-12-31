@@ -1,5 +1,15 @@
 # E1 — rnfshk zsh completion
 
+`rnfshk` is the command that manages an installed shkit: it updates it, prints
+its version and removes old copies. This epic lets zsh complete its sub-commands
+when you press Tab.
+
+Half of this was already in place. `env.sh`, the file that rn-forge installers
+write and your shell's rc file sources, puts `${RNF_HOME}/completions` on
+`fpath`, the list of directories where zsh looks for completions. But shkit put
+nothing in that directory, so `rnfshk` had none. The epic adds the missing file.
+It covers zsh only.
+
 |  |  |
 | -- | -- |
 | **State** | Closed |
@@ -13,7 +23,3 @@
 | [F1.1 — Install a zsh completion for rnfshk](F1.1-zsh-completion.md) | Closed | release-1 | 1 Closed |
 
 <!-- END derived features -->
-
-`rnfshk <Tab>` completes the sub-commands in zsh. The rn-forge home's `env.sh`
-already puts `${RNF_HOME}/completions` on zsh's `fpath`. shkit ships nothing
-there yet, so `rnfshk` gets no completions.

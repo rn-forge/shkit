@@ -3,7 +3,10 @@
 # Streams the shkit library into the current shell. Meant to be
 # sourced from consuming scripts (bash or zsh), not executed:
 #
-#   . <(curl -fsSL https://github.com/rn-forge/shkit/releases/latest/download/source.sh)
+#   _rnf_tmp="$(mktemp)" &&
+#     curl -fsSL https://github.com/rn-forge/shkit/releases/latest/download/source.sh -o "$_rnf_tmp" &&
+#     . "$_rnf_tmp" || exit 1
+#   rm -f "$_rnf_tmp"
 #
 # or vendor this file next to your script and source it directly. Sources the
 # installed bundle when present; otherwise downloads install.sh and runs it

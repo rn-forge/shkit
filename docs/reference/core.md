@@ -94,9 +94,9 @@ _Function has no arguments._
 
 ### rnf_version
 
-Print the shkit build version. In the bundled dist/rn-forge.sh, this reflects
-the VERSION and commit baked in at build time (see scripts/build.sh). When
-sourcing modules directly from src/lib (no build step), reports "dev".
+Print the shkit build version. In the bundled dist/shkit.sh, this reflects the
+VERSION and commit baked in at build time (see scripts/build.sh). When sourcing
+modules directly from src/lib (no build step), reports "dev".
 
 #### Example
 

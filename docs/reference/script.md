@@ -94,7 +94,7 @@ handle_invalid_args 1 "MODE must be i, u, or a"
 ### print_vars
 
 Log the current values of named variables. First argument may be a log function
-name (e.g. log_warn); defaults to log_info.
+name (e.g. log_warning); defaults to log_info.
 
 #### Example
 
@@ -102,7 +102,7 @@ name (e.g. log_warn); defaults to log_info.
 TARGET="prod"
 DRY_RUN="1"
 print_vars TARGET DRY_RUN
-print_vars log_warn TARGET DRY_RUN
+print_vars log_warning TARGET DRY_RUN
 ```
 
 #### Arguments

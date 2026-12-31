@@ -28,6 +28,7 @@
 #   RNF_VERSION     Pin a release (e.g. 0.2.0). Default: latest.
 #   RNF_UPDATE_URL  Override the tarball download URL entirely.
 #   RNF_GITHUB_ORG  GitHub org/user the release lives under. Default: rn-forge.
+#   RNF_INSTALL_LOCK_TIMEOUT  Seconds to wait for another install to finish. Default: 30.
 
 set -eo pipefail
 

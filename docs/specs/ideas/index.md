@@ -1,13 +1,23 @@
 # Ideas
 
-Ideas not yet agreed as this repository's work. An entry takes no ID and no
-state, and does not authorize starting anything. An idea that needs more than
-its row has a page in this folder, named after the row and linked from its
-**Idea** cell. Promoting one moves its page, or its row's summary, into a new
-epic or feature and deletes both; a dropped idea's row and page are deleted too.
+These are things this repository could do that nobody has agreed to build. They
+are kept here so that they are not lost. An idea has no ID and no state, and
+being on this list is not permission to start it.
+
+Each idea is a row in the table below, which says what it is and where it came
+from, with the date.
+
+An idea that needs more than its row has a page in this folder, named after the
+row and linked from its **Idea** column. A page that is not linked here fails
+`task lint`.
+
+When an idea becomes agreed work, its page or its row's summary moves into a new
+epic or feature, and both the row and the page are deleted here. They are also
+deleted when an idea is dropped.
 
 [Back to the specs](../index.md)
 
 | Idea | Summary | Source |
 | -- | -- | -- |
-| Prune merged branches | Extend `git_prune` to delete local branches already merged into a target branch (default `main`) even while their upstream exists, and optionally the matching branches on `origin`. Never deletes the current or target branch; deletion stays opt-in. `git_prune` already covers `git remote prune origin`, branches whose upstream is gone, and `--all` for never-pushed ones | GitHub issue #6 |
+| Prune merged branches | Extend `git_prune` to delete local branches already merged into a target branch (default `main`) even while their upstream exists, and optionally the matching branches on `origin`. Never deletes the current or target branch; deletion stays opt-in. `git_prune` already covers `git remote prune origin`, branches whose upstream is gone, and `--all` for never-pushed ones | GitHub issue #6, 2026-07-08 |
+| [Release after the secret scan](release-after-the-secret-scan.md) | Revisit why the CI release does not wait for `secret-scan` and `dependency-review`: make it wait, or record why it need not. Today a version can be published although the scan of the same push fails | Owner request, 2026-12-29 |
