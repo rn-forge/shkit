@@ -148,12 +148,15 @@ installed bundle. You can manage that install with `rnfshk` and `RNF_VERSION`
 like any other:
 
 ```sh
-. <(curl -fsSL https://github.com/rn-forge/shkit/releases/latest/download/source.sh)
+_rnf_tmp="$(mktemp)" &&
+  curl -fsSL https://github.com/rn-forge/shkit/releases/latest/download/source.sh -o "$_rnf_tmp" &&
+  . "$_rnf_tmp" || exit 1
+rm -f "$_rnf_tmp"
 log_info "works locally and on a fresh VM"
 ```
 
-After the first run the library is not downloaded again, but this line still
-fetches the small `source.sh` script each time. To avoid that too, put a copy of
+After the first run the library is not downloaded again, but these lines still
+fetch the small `source.sh` script each time. To avoid that too, put a copy of
 `dist/source.sh`, which `task build` generates, next to your script and source
 it. Once the library is installed, no run needs the network:
 
@@ -166,13 +169,13 @@ it. Once the library is installed, no run needs the network:
 ```sh
 _rnf_tmp="$(mktemp)" &&
   curl -fsSL https://github.com/rn-forge/shkit/releases/latest/download/shkit.sh -o "$_rnf_tmp" &&
-  . "$_rnf_tmp" && rm -f "$_rnf_tmp"
+  . "$_rnf_tmp" || exit 1
+rm -f "$_rnf_tmp"
 ```
 
-Download it to a file, as here, and not with `. <(curl ...)`. That form hides
-curl's exit code, so after a failed download your script would source nothing
-and carry on without the library. The one-line `source.sh` form above has the
-same weakness; a copy of the file next to your script does not.
+Download either file first, as here, and not with `. <(curl ...)`. That form
+hides curl's exit code, so after a failed download your script would source
+nothing and carry on without the library. Here, `|| exit 1` stops the script.
 
 To pin a version, replace `latest/download` in the URL with `download/v<X.Y.Z>`.
 With `source.sh`, also set `RNF_VERSION`, because the URL pins only the script
@@ -189,6 +192,7 @@ and not the library it installs.
 | `RNF_UPDATE_URL` | Override the tarball download URL entirely |
 | `RNF_INSTALL_URL` | `source.sh` only: override the `install.sh` download URL itself |
 | `RNF_GITHUB_ORG` | GitHub org/user for release downloads. Default: `rn-forge` |
+| `RNF_INSTALL_LOCK_TIMEOUT` | Seconds to wait for another install to finish. Default: `30` |
 
 ## Logging
 
@@ -218,7 +222,7 @@ Each sub-command runs the matching `commands/<cmd>.sh` of the installed version:
 
 ```sh
 rnfshk version   # print the installed library version
-rnfshk env       # print the current value of the main RNF_* variables
+rnfshk env       # print the current value of the RNF_* variables
 rnfshk update    # update to the latest release (or RNF_VERSION pin)
 rnfshk cleanup   # remove old installed versions, keeping current
 rnfshk help      # list sub-commands

@@ -54,6 +54,17 @@ When call show_help
 The output should not include 'OPTIONS:'
 End
 
+It 'prints escape characters, not their codes, when color is on'
+_rnf_color_enabled() { return 0; }
+RNF_COLOR_HEADER='\033[1;33m'
+RNF_SCRIPT_OPTIONS="  -h  Show this help"
+esc="$(printf '\033')"
+When call show_help
+The output should include "${esc}[1;33mUsage: "
+The output should include "${esc}[1;33mOPTIONS:${esc}[0m"
+The output should not include '\033'
+End
+
 It 'writes to stdout and not stderr'
 When call show_help
 The output should include '[OPTIONS]'

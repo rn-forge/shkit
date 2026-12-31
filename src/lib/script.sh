@@ -108,10 +108,10 @@ show_help() {
   fi
   local args=""
   [ -n "${RNF_SCRIPT_ARGS:-}" ] && args=" ${RNF_SCRIPT_ARGS}"
-  printf "%sUsage: %s [OPTIONS]%s%s\n" "$h" "$SCRIPT_NAME" "$args" "$r"
+  printf "%bUsage: %s [OPTIONS]%s%b\n" "$h" "$SCRIPT_NAME" "$args" "$r"
   [ -n "${RNF_SCRIPT_DESCRIPTION:-}" ] && printf "%s\n" "$RNF_SCRIPT_DESCRIPTION"
   if [ -n "${RNF_SCRIPT_OPTIONS:-}" ]; then
-    printf "\n%sOPTIONS:%s [* Required]\n%s\n" "$h" "$r" "$RNF_SCRIPT_OPTIONS"
+    printf "\n%bOPTIONS:%b [* Required]\n%s\n" "$h" "$r" "$RNF_SCRIPT_OPTIONS"
   fi
 }
 
@@ -135,7 +135,7 @@ handle_invalid_args() {
 }
 
 # @description Log the current values of named variables.
-#   First argument may be a log function name (e.g. log_warn); defaults to log_info.
+#   First argument may be a log function name (e.g. log_warning); defaults to log_info.
 #
 # @arg $1 string Optional log function to use (must start with 'log_'). Default: log_info.
 # @arg $@ string Variable names whose values should be printed.
@@ -144,7 +144,7 @@ handle_invalid_args() {
 #   TARGET="prod"
 #   DRY_RUN="1"
 #   print_vars TARGET DRY_RUN
-#   print_vars log_warn TARGET DRY_RUN
+#   print_vars log_warning TARGET DRY_RUN
 #
 # @exitcode 0 Always.
 print_vars() {

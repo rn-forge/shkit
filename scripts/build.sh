@@ -55,7 +55,7 @@ sha256_of() {
 }
 
 GIT_SHA="$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
-# VERSION may be set by the caller (e.g. CI sets it to the tag: v1.0.0).
+# The VERSION file is the only source of the version.
 VERSION="$(cat "${REPO_ROOT}"/VERSION)"
 GITHUB_ORG="${RNF_GITHUB_ORG:-rn-forge}"
 

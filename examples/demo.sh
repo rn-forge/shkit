@@ -1,6 +1,6 @@
 #!/bin/bash
 # shellcheck shell=bash
-# Demonstrates the shkit library. Run after `mise run build`:
+# Demonstrates the shkit library. Run after `task build`:
 #   sh examples/demo.sh
 # Or source the bundle explicitly:
 #   RN_FORGE_BUNDLE=~/.rn-forge/shkit/current/shkit.sh sh examples/demo.sh
@@ -11,7 +11,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUNDLE="${RN_FORGE_BUNDLE:-${REPO_ROOT}/dist/shkit/shkit.sh}"
 if [ ! -f "$BUNDLE" ]; then
   printf 'error: bundle not found at %s\n' "$BUNDLE" >&2
-  printf 'Run: mise run build\n' >&2
+  printf 'Run: task build\n' >&2
   exit 1
 fi
 . "$BUNDLE"

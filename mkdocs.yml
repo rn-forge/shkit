@@ -77,8 +77,6 @@ nav:
               - F1.1 — Install a zsh completion for rnfshk: specs/epics/E1-E10/E1-rnfshk-completion/F1.1-zsh-completion.md
       - Ideas:
           - specs/ideas/index.md
-          - Problems found in the docs review: specs/ideas/problems-found-in-the-docs-review.md
           - Release after the secret scan: specs/ideas/release-after-the-secret-scan.md
-          - Revisit script.sh: specs/ideas/revisit-script-sh.md
   - Decisions: adr/index.md
 # END derived nav
